@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perekam Minit Mesyuarat</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 600px;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        textarea {
+            resize: vertical;
+            height: 150px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #statusMessage {
+            text-align: center;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Perekam Minit Mesyuarat & Perhimpunan</h1>
+        <form id="recordForm">
+            <div class="form-group">
+                <label for="speaker">Nama Pembentang / Penceramah:</label>
+                <input type="text" id="speaker" name="speaker" required>
+            </div>
+            <div class="form-group">
+                <label for="meeting_date">Tarikh:</label>
+                <input type="date" id="meeting_date" name="meeting_date" required>
+            </div>
+            <div class="form-group">
+                <label for="meeting_time">Masa:</label>
+                <input type="time" id="meeting_time" name="meeting_time" required>
+            </div>
+            <div class="form-group">
+                <label for="recorder_name">Nama Pencatat:</label>
+                <input type="text" id="recorder_name" name="recorder_name" required>
+            </div>
+            <div class="form-group">
+                <label for="notes">Catatan:</label>
+                <textarea id="notes" name="notes" required></textarea>
+            </div>
+            <button type="submit">Simpan Catatan</button>
+        </form>
+        <p id="statusMessage"></p>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const form = document.getElementById('recordForm');
+        const statusMessage = document.getElementById('statusMessage');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            statusMessage.textContent = 'Menyimpan data...';
+
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = value;
+            });
+
+            // Ganti URL ini dengan URL Google Apps Script Anda
+            const scriptURL = 'URL_GOOGLE_APPS_SCRIPT_ANDA';
+
+            fetch(scriptURL, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams(data),
+            })
+            .then(() => {
+                statusMessage.textContent = 'Catatan berjaya disimpan!';
+                form.reset();
+                
+                // Panggil fungsi untuk Pop-up
+                showCompletionPopup(data);
+
+            })
+            .catch(error => {
+                console.error('Error!', error.message);
+                statusMessage.textContent = 'Gagal menyimpan catatan. Sila cuba lagi.';
+            });
+        });
+
+        function showCompletionPopup(data) {
+            const popupMessage = `Catatan minit mesyuarat telah direkod.\n\n` +
+                                 `Pembentang: ${data.speaker}\n` +
+                                 `Tarikh: ${data.meeting_date}\n` +
+                                 `Masa: ${data.meeting_time}\n` +
+                                 `Pencatat: ${data.recorder_name}\n\n` +
+                                 `Catatan:\n${data.notes}`;
+
+            // Pop-up notifikasi
+            alert(popupMessage);
+
+            // Fungsi untuk share ke WhatsApp
+            const whatsappText = encodeURIComponent(popupMessage);
+            const whatsappUrl = `https://wa.me/?text=${whatsappText}`;
+            window.open(whatsappUrl, '_blank');
+
+            // Untuk menjana PDF (memerlukan pustaka JavaScript tambahan atau server)
+            // Ini adalah contoh dasar dan mungkin memerlukan pustaka seperti jsPDF atau html2canvas
+            // Karena kompleksitasnya, fungsionalitas PDF hanya disajikan sebagai placeholder
+            // alert('Fungsi penjanaan PDF sedang dibangunkan...');
+            // window.location.href = '#'; // Atau panggil fungsi PDF Anda di sini
+        }
+    </script>
+
+</body>
+</html>
